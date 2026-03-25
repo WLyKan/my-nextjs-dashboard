@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
-import PlanList from './components/plan-list';
-import PlanFilters from './components/plan-filters';
-import BillingCycleTabs from './components/billing-cycle-tabs';
-import ExchangeRateDisplay from './components/exchange-rate-display';
+import { PlanList } from './components/plan-list';
+import { PlanFilters } from './components/plan-filters';
+import { BillingCycleTabs } from './components/billing-cycle-tabs';
+import { ExchangeRateDisplay } from './components/exchange-rate-display';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/app/components/ui/card';
 
 export default function HomePage() {

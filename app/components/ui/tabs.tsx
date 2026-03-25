@@ -20,7 +20,7 @@ const Tabs = ({ value, onValueChange, children, className }: TabsProps) => {
   return (
     <TabsContext.Provider value={{ value, onChange: onValueChange }}>
       <div className={className}>{children}</div>
-    </TabsContext.Provider.Provider>
+    </TabsContext.Provider>
   );
 };
 
