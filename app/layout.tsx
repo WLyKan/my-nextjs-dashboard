@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
-  title: "AI模型套餐价格对比 - 找到最适合的AI方案",
-  description: "一站式AI大模型套餐价格对比平台，帮助个人开发者和学生快速找到性价比最高的AI模型方案",
+  title: "AI Pricing - AI模型套餐价格对比",
+  description:
+    "一站式AI大模型套餐价格对比平台，帮助个人开发者和学生快速找到性价比最高的AI模型方案",
 };
 
 export default function RootLayout({
@@ -15,8 +25,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
-      <body className={inter.className}>{children}</body>
+    <html lang="zh-CN" className="dark">
+      <body
+        className={`${ibmPlexSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+      >
+        {children}
+      </body>
     </html>
   );
 }

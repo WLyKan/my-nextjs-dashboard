@@ -1,10 +1,8 @@
 import Queue from 'bull';
-import Redis from 'ioredis';
 import { scrapers } from './index';
 import { db } from '../db';
 import { scraperLogs, type NewScraperLog } from '../db/schema';
-
-const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
+import type { BaseScraper } from './types';
 
 // 创建爬虫任务队列
 export const scrapeQueue = new Queue('price-scraping', {
@@ -15,7 +13,7 @@ export const scrapeQueue = new Queue('price-scraping', {
 });
 
 // 爬虫执行函数
-async function runScraper(scraper: any) {
+async function runScraper(scraper: BaseScraper): Promise<NewScraperLog> {
   const startTime = Date.now();
   const log: NewScraperLog = {
     vendorName: scraper.vendorName,
@@ -50,10 +48,12 @@ async function runScraper(scraper: any) {
     // 记录日志
     await db.insert(scraperLogs).values(log);
   }
+
+  return log;
 }
 
 // 任务处理器
-scrapeQueue.process('scrape-all', async (job) => {
+scrapeQueue.process('scrape-all', async (_job) => {
   console.log('📋 开始执行全部爬虫任务...');
   const results = [];
 

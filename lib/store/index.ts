@@ -124,12 +124,14 @@ export const useFavoriteStore = create<FavoriteStore>()(
 );
 
 // 汇率Store
+type DisplayCurrencyMode = 'CNY' | 'original' | 'both';
+
 interface ExchangeRateStore {
   rates: Record<string, number>;
   lastUpdated: Date | null;
-  displayCurrency: 'CNY' | 'original';
+  displayCurrency: DisplayCurrencyMode;
   setRates: (rates: Record<string, number>) => void;
-  setDisplayCurrency: (currency: 'CNY' | 'original') => void;
+  setDisplayCurrency: (currency: DisplayCurrencyMode) => void;
 }
 
 export const useExchangeRateStore = create<ExchangeRateStore>()(

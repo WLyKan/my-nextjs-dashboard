@@ -3,6 +3,12 @@ import * as cheerio from 'cheerio';
 import { BaseScraper } from './types';
 import type { ScraperRawPlan } from '../types';
 
+type OpenAIRawPlanItem = {
+  modelName: string;
+  priceText: string;
+  description?: string;
+};
+
 /**
  * OpenAI 爬虫
  * 定价页面: https://openai.com/pricing
@@ -22,16 +28,16 @@ export class OpenAIScraper extends BaseScraper {
         timeout: 10000,
       });
       return response.data;
-    } catch (error) {
+    } catch {
       // 如果失败，后续可以用 Puppeteer
       console.log('直接请求失败，尝试使用浏览器...');
       throw new Error('需要实现 Puppeteer 爬取');
     }
   }
 
-  protected async parsePricing(html: string): Promise<any[]> {
+  protected async parsePricing(html: string): Promise<OpenAIRawPlanItem[]> {
     const $ = cheerio.load(html);
-    const plans: any[] = [];
+    const plans: OpenAIRawPlanItem[] = [];
 
     // OpenAI 的定价页面结构可能会变化，这里需要根据实际页面调整
     // 示例数据结构
@@ -58,8 +64,9 @@ export class OpenAIScraper extends BaseScraper {
     return plans;
   }
 
-  protected normalizeData(rawData: any[]): ScraperRawPlan[] {
-    return rawData.map((item) => {
+  protected normalizeData(rawData: unknown[]): ScraperRawPlan[] {
+    const items = rawData as OpenAIRawPlanItem[];
+    return items.map((item) => {
       const { amount, currency } = this.parsePrice(item.priceText);
       const billingCycle = this.parseBillingCycle(item.priceText);
 
@@ -79,7 +86,7 @@ export class OpenAIScraper extends BaseScraper {
   }
 
   // 示例数据（开发时使用）
-  private getExampleData(): any[] {
+  private getExampleData(): OpenAIRawPlanItem[] {
     return [
       {
         modelName: 'GPT-4o',

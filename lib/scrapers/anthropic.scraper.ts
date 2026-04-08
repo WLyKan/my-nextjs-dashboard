@@ -3,6 +3,11 @@ import * as cheerio from 'cheerio';
 import { BaseScraper } from './types';
 import type { ScraperRawPlan } from '../types';
 
+type AnthropicRawPlanItem = {
+  modelName: string;
+  priceText: string;
+};
+
 /**
  * Anthropic Claude 爬虫
  * 定价页面: https://www.anthropic.com/pricing
@@ -22,9 +27,9 @@ export class AnthropicScraper extends BaseScraper {
     return response.data;
   }
 
-  protected async parsePricing(html: string): Promise<any[]> {
+  protected async parsePricing(html: string): Promise<AnthropicRawPlanItem[]> {
     const $ = cheerio.load(html);
-    const plans: any[] = [];
+    const plans: AnthropicRawPlanItem[] = [];
 
     // Claude Pro 的定价结构：按对话次数计费
     // 根据产品文档：Sonnet/Haiku 4.5: 200次/5小时，$15/月
@@ -49,9 +54,10 @@ export class AnthropicScraper extends BaseScraper {
     return plans;
   }
 
-  protected normalizeData(rawData: any[]): ScraperRawPlan[] {
+  protected normalizeData(rawData: unknown[]): ScraperRawPlan[] {
     // Claude Pro 特殊：对话次数限额
-    return rawData.map((item) => {
+    const items = rawData as AnthropicRawPlanItem[];
+    return items.map((item) => {
       const { amount, currency } = this.parsePrice(item.priceText);
       const billingCycle = this.parseBillingCycle(item.priceText);
 
@@ -73,7 +79,7 @@ export class AnthropicScraper extends BaseScraper {
     });
   }
 
-  private getExampleData(): any[] {
+  private getExampleData(): AnthropicRawPlanItem[] {
     return [
       {
         modelName: 'Claude Sonnet 4.5',

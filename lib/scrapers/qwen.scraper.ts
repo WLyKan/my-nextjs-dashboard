@@ -3,6 +3,11 @@ import * as cheerio from 'cheerio';
 import { BaseScraper } from './types';
 import type { ScraperRawPlan } from '../types';
 
+type QwenRawPlanItem = {
+  modelName: string;
+  priceText: string;
+};
+
 /**
  * 阿里云通义千问 爬虫
  * 定价页面: https://www.aliyun.com/price/product#/detail/...
@@ -23,9 +28,9 @@ export class QwenScraper extends BaseScraper {
     return response.data;
   }
 
-  protected async parsePricing(html: string): Promise<any[]> {
+  protected async parsePricing(html: string): Promise<QwenRawPlanItem[]> {
     const $ = cheerio.load(html);
-    const plans: any[] = [];
+    const plans: QwenRawPlanItem[] = [];
 
     // 阿里云的页面结构需要根据实际情况调整
     $('.price-item, .pricing-card').each((i, el) => {
@@ -48,8 +53,9 @@ export class QwenScraper extends BaseScraper {
     return plans;
   }
 
-  protected normalizeData(rawData: any[]): ScraperRawPlan[] {
-    return rawData.map((item) => {
+  protected normalizeData(rawData: unknown[]): ScraperRawPlan[] {
+    const items = rawData as QwenRawPlanItem[];
+    return items.map((item) => {
       const { amount, currency } = this.parsePrice(item.priceText);
       const billingCycle = this.parseBillingCycle(item.priceText);
 
@@ -71,7 +77,7 @@ export class QwenScraper extends BaseScraper {
     });
   }
 
-  private getExampleData(): any[] {
+  private getExampleData(): QwenRawPlanItem[] {
     return [
       {
         modelName: 'Qwen-Turbo',

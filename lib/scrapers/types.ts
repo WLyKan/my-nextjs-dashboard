@@ -8,7 +8,6 @@ export abstract class BaseScraper {
 
   // 执行爬取
   async scrape(): Promise<ScraperRawPlan[]> {
-    const startTime = Date.now();
     try {
       const html = await this.fetchPage();
       const rawData = await this.parsePricing(html);
@@ -27,10 +26,10 @@ export abstract class BaseScraper {
   }
 
   // 解析价格数据
-  protected abstract parsePricing(html: string): Promise<any[]>;
+  protected abstract parsePricing(html: string): Promise<unknown[]>;
 
   // 标准化数据格式
-  protected abstract normalizeData(rawData: any[]): ScraperRawPlan[];
+  protected abstract normalizeData(rawData: unknown[]): ScraperRawPlan[];
 
   // 解析价格字符串 "$20/month" -> { amount: 20, currency: 'USD' }
   protected parsePrice(priceText: string): { amount: number; currency: string } {
